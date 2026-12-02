@@ -32,14 +32,3 @@ export function moveLabel(move: Move): string {
       return "Tijera";
   }
 }
-
-export function outcomeLabel(outcome: Outcome): string {
-  switch (outcome.tag) {
-    case "Win":
-      return "Ganaste";
-    case "Lose":
-      return "Perdiste";
-    case "Draw":
-      return "Empate";
-  }
-}
