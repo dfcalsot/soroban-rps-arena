@@ -40,16 +40,22 @@ export default function App() {
   const [round, setRound] = useState<RoundView | null>(null);
   const [stats, setStats] = useState<PlayerStats | null>(null);
   const [totalGames, setTotalGames] = useState<number | null>(null);
+  const [statsLoading, setStatsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const refreshStats = useCallback(async (player: string) => {
-    const client = rpsClient(player);
-    const [statsTx, totalTx] = await Promise.all([
-      client.stats({ player }),
-      client.total_games(),
-    ]);
-    setStats(statsTx.result);
-    setTotalGames(Number(totalTx.result));
+    setStatsLoading(true);
+    try {
+      const client = rpsClient(player);
+      const [statsTx, totalTx] = await Promise.all([
+        client.stats({ player }),
+        client.total_games(),
+      ]);
+      setStats(statsTx.result);
+      setTotalGames(Number(totalTx.result));
+    } finally {
+      setStatsLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -202,6 +208,17 @@ export default function App() {
           </section>
         )}
 
+        {address && statsLoading && !stats && (
+          <section className="animate-pulse rounded-2xl border border-stone-800 bg-stone-900/60 p-6">
+            <div className="h-3 w-32 rounded bg-stone-800" />
+            <div className="mt-4 grid grid-cols-4 gap-3">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <div key={i} className="h-10 rounded bg-stone-800" />
+              ))}
+            </div>
+          </section>
+        )}
+
         {stats && (
           <section className="rounded-2xl border border-stone-800 bg-stone-900/60 p-6">
             <h2 className="flex items-center gap-2 text-sm font-semibold uppercase tracking-wide text-stone-400">
@@ -232,6 +249,19 @@ export default function App() {
             )}
           </section>
         )}
+
+        <footer className="rounded-2xl border border-stone-800/60 bg-stone-900/30 p-6 text-sm text-stone-500">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-stone-400">
+            Cómo funciona
+          </h2>
+          <p className="mt-2">
+            Cada jugada firma y envía una transacción al contrato Soroban en
+            Testnet: la casa tira su jugada dentro del contrato, compara el
+            resultado y guarda tu marcador. El resultado de la ronda vive
+            poco tiempo en el contrato (almacenamiento temporal); tus
+            estadísticas acumuladas se extienden mientras sigas jugando.
+          </p>
+        </footer>
       </div>
     </div>
   );
