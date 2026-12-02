@@ -68,10 +68,16 @@ export default function App() {
       if (connected.error || !connected.isConnected) {
         throw new Error("No se detectó la extensión de Freighter. Instálala desde freighter.app.");
       }
-      const { requestAccess } = await import("@stellar/freighter-api");
+      const { requestAccess, getNetwork } = await import("@stellar/freighter-api");
       const access = await requestAccess();
       if (access.error || !access.address) {
         throw new Error(access.error?.message ?? "No se pudo obtener la dirección de la wallet.");
+      }
+      const network = await getNetwork();
+      if (network.networkPassphrase !== networks.testnet.networkPassphrase) {
+        throw new Error(
+          `Freighter está en "${network.network}". Cambiá la wallet a Testnet para jugar.`,
+        );
       }
       setAddress(access.address);
     } catch (err) {
