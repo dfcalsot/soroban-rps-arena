@@ -149,9 +149,11 @@ export default function App() {
               <button
                 type="button"
                 onClick={() => address && refreshStats(address)}
-                className="flex items-center gap-1 text-stone-500 hover:text-stone-300"
+                disabled={statsLoading}
+                className="flex items-center gap-1 text-stone-500 hover:text-stone-300 disabled:cursor-not-allowed disabled:opacity-50"
               >
-                <RefreshCw size={14} /> actualizar
+                <RefreshCw size={14} className={statsLoading ? "animate-spin" : undefined} />
+                actualizar
               </button>
             </div>
           )}
