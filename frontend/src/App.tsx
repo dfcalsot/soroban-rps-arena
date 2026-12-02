@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ExternalLink, Loader2, RefreshCw, Trophy, Wallet } from "lucide-react";
 import { moveLabel, outcomeLabel, rpsClient, type Move, type Outcome, type PlayerStats } from "./lib/rps";
 import { networks } from "./lib/contract-client";
+import { outcomeColor, shortAddress } from "./lib/format";
 
 const MOVES: { move: Move; emoji: string; label: string }[] = [
   { move: { tag: "Rock", values: undefined }, emoji: "🪨", label: "Piedra" },
@@ -17,21 +18,6 @@ type RoundView = {
   outcome: Outcome;
   ledger: number;
 };
-
-function shortAddress(address: string) {
-  return `${address.slice(0, 4)}…${address.slice(-4)}`;
-}
-
-function outcomeColor(outcome: Outcome) {
-  switch (outcome.tag) {
-    case "Win":
-      return "text-emerald-400";
-    case "Lose":
-      return "text-rose-400";
-    case "Draw":
-      return "text-amber-300";
-  }
-}
 
 export default function App() {
   const [address, setAddress] = useState<string | null>(null);
