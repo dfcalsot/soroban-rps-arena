@@ -11,10 +11,13 @@ export function rpsClient(publicKey: string) {
     publicKey,
     signTransaction: async (xdr: string) => {
       const { signTransaction } = await import("@stellar/freighter-api");
-      const { signedTxXdr } = await signTransaction(xdr, {
+      const result = await signTransaction(xdr, {
         networkPassphrase: networks.testnet.networkPassphrase,
       });
-      return { signedTxXdr };
+      if (result.error || !result.signedTxXdr) {
+        throw new Error(result.error?.message ?? "Freighter no pudo firmar la transacción.");
+      }
+      return { signedTxXdr: result.signedTxXdr };
     },
   });
 }
