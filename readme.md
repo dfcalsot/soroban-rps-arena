@@ -114,10 +114,23 @@ cd frontend
 npm install
 npm run dev       # desarrollo
 npm run build     # build de producción (tsc --noEmit + vite build)
+npm test          # Vitest
 ```
 
 Se despliega solo a GitHub Pages en cada push a `main` que toque
 `frontend/` (ver `.github/workflows/deploy-pages.yml`).
+
+### Verificar el flujo real sin Freighter
+
+`scripts/e2e-check.ts` ejercita el mismo `Client` que usa la UI —
+`play` → `signAndSend` → `stats` → `total_games` — pero firmando con una
+cuenta de prueba generada y financiada al vuelo (via friendbot), sin pasar
+por el popup de ninguna wallet. Sirve para confirmar que el contrato y los
+bindings responden bien antes de probar con una wallet real:
+
+```bash
+npm run verify:e2e
+```
 
 ## Estructura
 
